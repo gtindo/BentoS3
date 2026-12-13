@@ -2,6 +2,7 @@ import { PutObjectCommand } from "@aws-sdk/client-s3";
 import express from "express";
 import Koa from "koa";
 import { createServer, type RequestListener } from "node:http";
+import { buffer } from "node:stream/consumers";
 import { describe, expect, it } from "vitest";
 import { expressAdapter, koaAdapter } from "../../index.js";
 import {
@@ -83,10 +84,8 @@ async function createKoaConsumedStreamServer(): Promise<TestServer> {
   const core = createCore(backingServer.rootDir);
 
   app.use(async (context, next) => {
-    for await (const chunk of context.req) {
-      void chunk;
-      // Intentionally consume the raw stream to emulate body-parser ordering mistakes.
-    }
+    // Intentionally consume the raw stream to emulate body-parser ordering mistakes.
+    await buffer(context.req);
 
     await next();
   });
